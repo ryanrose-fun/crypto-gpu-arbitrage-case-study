@@ -1,24 +1,29 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 450" role="img">
-<title>Estimated mining profit in US cents, including pending rewards</title>
-<rect width="900" height="450" rx="14" fill="#0b1724"/>
-<g font-family="system-ui,sans-serif" fill="#ebf4fb" text-anchor="middle">
-<text x="450" y="40" font-size="25" font-weight="700">Where the mining profit went</text>
-<text x="450" y="72" font-size="17" fill="#a7c4d8">Estimated net in US cents · Includes pending rewards</text>
-<path d="M55 292.04 H875" stroke="#a7c4d8"/>
-<text x="31" y="298.04" font-size="17">0¢</text>
-<path d="M223 116.00 h52" stroke="#a7c4d8" stroke-dasharray="5 4"/>
-<rect x="73" y="116.00" width="150" height="176.04" fill="#4ad7bf"/>
-<text x="148" y="212.02" font-size="23" font-weight="700" fill="#0b1724">+18.61¢</text>
-<text x="148" y="416" font-size="19" font-weight="600">Interim profit</text>
-<path d="M425 259.11 h52" stroke="#a7c4d8" stroke-dasharray="5 4"/>
-<rect x="275" y="116.00" width="150" height="143.11" fill="#ffca77"/>
-<text x="350" y="195.56" font-size="23" font-weight="700" fill="#0b1724">-15.13¢</text>
-<text x="350" y="416" font-size="19" font-weight="600">GPU shortfall</text>
-<path d="M627 376.00 h52" stroke="#a7c4d8" stroke-dasharray="5 4"/>
-<rect x="477" y="259.11" width="150" height="116.89" fill="#ff927d"/>
-<text x="552" y="325.56" font-size="23" font-weight="700" fill="#0b1724">-12.35¢</text>
-<text x="552" y="416" font-size="19" font-weight="600">PRL price drop</text>
-<rect x="679" y="292.04" width="150" height="83.96" fill="#ff647d"/>
-<text x="754" y="342.02" font-size="23" font-weight="700" fill="#0b1724">-8.87¢</text>
-<text x="754" y="416" font-size="19" font-weight="600">Final loss</text>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 340" role="img">
+<title>Contributions to the 27.48¢ fall in estimated profit</title>
+<rect width="900" height="340" rx="16" fill="#101923"/>
+<g font-family="Segoe UI,Arial,sans-serif" fill="#f1f5f9">
+<text x="40" y="48" font-size="25" font-weight="600">What drove the 27.48¢ decline?</text>
+<text x="860" y="47" font-size="17" text-anchor="end" fill="#b5c5d5">US cents · Includes pending rewards</text>
+<g font-size="21" font-weight="600">
+<text x="40" y="104" fill="#ffbc72">GPU costs above rewards</text>
+<text x="860" y="104" text-anchor="end" fill="#b1afff">Pearl price drop</text>
+</g>
+<rect x="40" y="122" width="448.36" height="54" rx="6" fill="#ffbc72"/>
+<rect x="494.36" y="122" width="365.64" height="54" rx="6" fill="#b1afff"/>
+<g fill="#101923" font-size="23" font-weight="700">
+<text x="58" y="157">−15.13¢ · 55%</text>
+<text x="842" y="157" text-anchor="end">−12.35¢ · 45%</text>
+</g>
+<path d="M40 211H860" stroke="#344252"/>
+<g font-size="18" fill="#b5c5d5">
+<text x="40" y="251">Interim profit</text>
+<text x="450" y="251" text-anchor="middle">At unchanged price</text>
+<text x="860" y="251" text-anchor="end">Final loss</text>
+</g>
+<g font-size="34" font-weight="600">
+<text x="40" y="299" fill="#60dfc1">+18.61¢</text>
+<text x="450" y="299" text-anchor="middle">+3.48¢</text>
+<text x="860" y="299" text-anchor="end" fill="#ff8991">−8.87¢</text>
+</g>
+<path d="M232 286h52l-8 -8m8 8-8 8 M616 286h52l-8 -8m8 8-8 8" fill="none" stroke="#8196ad" stroke-width="2"/>
 </g></svg>

@@ -66,40 +66,47 @@ def chart(report):
     return "\n".join(svg) + "\n"
 
 
-def waterfall(report):
+def loss_chart(report):
     start, end = report["interim_net"], report["net"]
-    fixed = end - report["repricing_usd"]
-    bars = [
-        ("Interim profit", 0, start, "#4ad7bf"),
-        ("GPU shortfall", start, fixed, "#ffca77"),
-        ("PRL price drop", fixed, end, "#ff927d"),
-        ("Final loss", 0, end, "#ff647d"),
-    ]
-    scale = 260 / (max(start, fixed, end, 0) - min(start, fixed, end, 0))
-    def y(value):
-        return 116 + (max(start, fixed, end, 0) - value) * scale
+    price = -report["repricing_usd"]
+    decline = start - end
+    shortfall = decline - price
+    if not 0 < price < decline:
+        raise ValueError("Chart requires two negative contributions")
+    split = 40 + 820 * shortfall / decline
+    def cents(amount):
+        return f"{amount * 100:+.2f}¢".replace("-", "−")
 
-    svg = [
-        '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 450" role="img">',
-        '<title>Estimated mining profit in US cents, including pending rewards</title>',
-        '<rect width="900" height="450" rx="14" fill="#0b1724"/>',
-        '<g font-family="system-ui,sans-serif" fill="#ebf4fb" text-anchor="middle">',
-        '<text x="450" y="40" font-size="25" font-weight="700">Where the mining profit went</text>',
-        '<text x="450" y="72" font-size="17" fill="#a7c4d8">Estimated net in US cents · Includes pending rewards</text>',
-        f'<path d="M55 {y(0):.2f} H875" stroke="#a7c4d8"/>',
-        f'<text x="31" y="{y(0)+6:.2f}" font-size="17">0¢</text>',
-    ]
-    for i, (label, a, b, color) in enumerate(bars):
-        x = 148 + 202*i
-        top, bottom = sorted((y(a), y(b)))
-        if i < 3:
-            svg.append(f'<path d="M{x+75} {y(b):.2f} h52" stroke="#a7c4d8" stroke-dasharray="5 4"/>')
-        svg.extend([
-            f'<rect x="{x-75}" y="{top:.2f}" width="150" height="{bottom-top:.2f}" fill="{color}"/>',
-            f'<text x="{x}" y="{(top+bottom)/2+8:.2f}" font-size="23" font-weight="700" fill="#0b1724">{(b-a)*100:+.2f}¢</text>',
-            f'<text x="{x}" y="416" font-size="19" font-weight="600">{label}</text>',
-        ])
-    return "\n".join(svg + ["</g></svg>"]) + "\n"
+    return f"""<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 340" role="img">
+<title>Contributions to the {decline*100:.2f}¢ fall in estimated profit</title>
+<rect width="900" height="340" rx="16" fill="#101923"/>
+<g font-family="Segoe UI,Arial,sans-serif" fill="#f1f5f9">
+<text x="40" y="48" font-size="25" font-weight="600">What drove the {decline*100:.2f}¢ decline?</text>
+<text x="860" y="47" font-size="17" text-anchor="end" fill="#b5c5d5">US cents · Includes pending rewards</text>
+<g font-size="21" font-weight="600">
+<text x="40" y="104" fill="#ffbc72">GPU costs above rewards</text>
+<text x="860" y="104" text-anchor="end" fill="#b1afff">Pearl price drop</text>
+</g>
+<rect x="40" y="122" width="{split-43:.2f}" height="54" rx="6" fill="#ffbc72"/>
+<rect x="{split+3:.2f}" y="122" width="{857-split:.2f}" height="54" rx="6" fill="#b1afff"/>
+<g fill="#101923" font-size="23" font-weight="700">
+<text x="58" y="157">{cents(-shortfall)} · {shortfall/decline:.0%}</text>
+<text x="842" y="157" text-anchor="end">{cents(-price)} · {price/decline:.0%}</text>
+</g>
+<path d="M40 211H860" stroke="#344252"/>
+<g font-size="18" fill="#b5c5d5">
+<text x="40" y="251">Interim profit</text>
+<text x="450" y="251" text-anchor="middle">At unchanged price</text>
+<text x="860" y="251" text-anchor="end">Final loss</text>
+</g>
+<g font-size="34" font-weight="600">
+<text x="40" y="299" fill="#60dfc1">{cents(start)}</text>
+<text x="450" y="299" text-anchor="middle">{cents(end+price)}</text>
+<text x="860" y="299" text-anchor="end" fill="#ff8991">{cents(end)}</text>
+</g>
+<path d="M232 286h52l-8 -8m8 8-8 8 M616 286h52l-8 -8m8 8-8 8" fill="none" stroke="#8196ad" stroke-width="2"/>
+</g></svg>
+"""
 
 
 if __name__ == "__main__":
@@ -108,4 +115,4 @@ if __name__ == "__main__":
     for key, value in report.items():
         print(key, [f"{v:.2f}%" for v in value] if key == "rates" else value)
     (ROOT / "funnel.svg").write_text(chart(report), encoding="utf-8")
-    (ROOT / "profit.svg").write_text(waterfall(report), encoding="utf-8")
+    (ROOT / "profit.svg").write_text(loss_chart(report), encoding="utf-8")
