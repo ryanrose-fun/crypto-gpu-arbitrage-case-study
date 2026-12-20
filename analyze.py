@@ -66,9 +66,46 @@ def chart(report):
     return "\n".join(svg) + "\n"
 
 
+def waterfall(report):
+    start, end = report["interim_net"], report["net"]
+    fixed = end - report["repricing_usd"]
+    bars = [
+        ("Interim profit", 0, start, "#4ad7bf"),
+        ("GPU shortfall", start, fixed, "#ffca77"),
+        ("PRL price drop", fixed, end, "#ff927d"),
+        ("Final loss", 0, end, "#ff647d"),
+    ]
+    scale = 260 / (max(start, fixed, end, 0) - min(start, fixed, end, 0))
+    def y(value):
+        return 116 + (max(start, fixed, end, 0) - value) * scale
+
+    svg = [
+        '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 450" role="img">',
+        '<title>Estimated mining profit in US cents, including pending rewards</title>',
+        '<rect width="900" height="450" rx="14" fill="#0b1724"/>',
+        '<g font-family="system-ui,sans-serif" fill="#ebf4fb" text-anchor="middle">',
+        '<text x="450" y="40" font-size="25" font-weight="700">Where the mining profit went</text>',
+        '<text x="450" y="72" font-size="17" fill="#a7c4d8">Estimated net in US cents · Includes pending rewards</text>',
+        f'<path d="M55 {y(0):.2f} H875" stroke="#a7c4d8"/>',
+        f'<text x="31" y="{y(0)+6:.2f}" font-size="17">0¢</text>',
+    ]
+    for i, (label, a, b, color) in enumerate(bars):
+        x = 148 + 202*i
+        top, bottom = sorted((y(a), y(b)))
+        if i < 3:
+            svg.append(f'<path d="M{x+75} {y(b):.2f} h52" stroke="#a7c4d8" stroke-dasharray="5 4"/>')
+        svg.extend([
+            f'<rect x="{x-75}" y="{top:.2f}" width="150" height="{bottom-top:.2f}" fill="{color}"/>',
+            f'<text x="{x}" y="{(top+bottom)/2+8:.2f}" font-size="23" font-weight="700" fill="#0b1724">{(b-a)*100:+.2f}¢</text>',
+            f'<text x="{x}" y="416" font-size="19" font-weight="600">{label}</text>',
+        ])
+    return "\n".join(svg + ["</g></svg>"]) + "\n"
+
+
 if __name__ == "__main__":
     data = json.loads((ROOT / "results.json").read_text())
     report = summary(data)
     for key, value in report.items():
         print(key, [f"{v:.2f}%" for v in value] if key == "rates" else value)
     (ROOT / "funnel.svg").write_text(chart(report), encoding="utf-8")
+    (ROOT / "profit.svg").write_text(waterfall(report), encoding="utf-8")

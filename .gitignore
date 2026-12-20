@@ -5,6 +5,7 @@
 !test_analysis.py
 !results.json
 !funnel.svg
+!/profit.svg
 !/bot/
 /bot/*
 !/bot/README.md
