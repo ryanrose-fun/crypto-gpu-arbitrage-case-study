@@ -2,6 +2,8 @@
 
 *Mining Pearl on Vast.ai · 47.2 hours of market monitoring*
 
+**[Try the interactive tracker](https://ryanrose-fun.github.io/crypto-gpu-arbitrage-case-study/)** · Adjust Pearl’s price and the hourly GPU rate to see how profit and ROI change. Runs in your browser with sample data, no account or download required.
+
 > [!WARNING]
 > **Vast.ai restricts this use.** Under the [Vast.ai Terms of Use](https://vast.ai/terms) dated 1 September 2026, the automated marketplace queries and monitoring described here require express authorisation in a separate written agreement (Prohibited Activities, item 18). Systematic data collection for a dataset or benchmark also requires written permission (item 7). Item 22 prohibits cryptocurrency mining if you purchase service credits by credit card.
 >

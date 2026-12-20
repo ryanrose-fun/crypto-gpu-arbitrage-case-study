@@ -6,6 +6,9 @@
 !results.json
 !funnel.svg
 !/profit.svg
+!/docs/
+/docs/*
+!/docs/index.html
 !/bot/
 /bot/*
 !/bot/README.md
