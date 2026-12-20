@@ -1,0 +1,276 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#0c0c0c"><title>Pearl | Mining Console</title>
+<style>
+:root{color-scheme:dark;--bg:#0c0c0c;--ink:#d6d6d6;--cyan:#54dedf;--muted:#9a9c9f;--red:#ff5664;--green:#55ea65;--yellow:#ffeb86}
+*{box-sizing:border-box}body{margin:auto;max-width:1080px;background:var(--bg);color:var(--ink);font:clamp(12px,3.35vw,16px)/1.5 Consolas,"SFMono-Regular",Menlo,"Liberation Mono",monospace;font-variant-numeric:tabular-nums;padding:calc(12px + env(safe-area-inset-top)) max(12px,env(safe-area-inset-right)) calc(110px + env(safe-area-inset-bottom)) max(12px,env(safe-area-inset-left))}
+[hidden]{display:none!important}header,.spread,h2,.line{display:flex;align-items:baseline;justify-content:space-between;gap:6px;flex-wrap:wrap}h1,h2,p{margin:0;font:inherit}header,h2,small,summary,.cyan{color:var(--cyan)}header,h2{font-weight:bold}header{font-size:1.04em;position:sticky;top:0;padding:5px 0;background:var(--bg);z-index:2}h2{margin-top:12px;gap:10px;align-items:center}h2:after{content:"";flex:1;border-top:1px dashed currentColor;opacity:.8}small,.dim,time,footer{font-size:.93em;color:var(--muted)}small{color:var(--cyan);text-transform:uppercase;display:block}b{font-weight:600}.good{color:var(--green)}.bad{color:var(--red)}.warn,#notice{color:var(--yellow)}#notice:empty{display:none}#fresh{border-bottom:1px dashed #777;padding-bottom:6px;margin-bottom:7px}#hero{display:grid;grid-template-columns:1fr 1fr;gap:5px 12px;padding:8px 0;border-block:1px dashed #555;margin:9px 0 6px}#hero b{font-size:1.12em}#wallet{margin-top:9px}.line{border-bottom:1px solid #242424;padding:3px 0}.line b{text-align:right}.bid,.row{display:grid;align-items:baseline;column-gap:6px}.bid{grid-template-columns:8ch 1fr 8ch 5ch}.bid>:nth-child(n+3){text-align:right}.biditem{border-bottom:1px solid #262626;padding:5px 0}.row{grid-template-columns:8ch minmax(0,1fr);column-gap:12px;padding:3px 0}.row span{overflow-wrap:anywhere}.rent{padding:5px 0;border-bottom:1px dashed #555}.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:5px;margin:4px 0}.stats div:not(:first-child){text-align:right}summary{cursor:pointer;padding:12px 0}#hours .line{font-size:.93em}button,input,a{font:inherit;color:inherit}button,a{touch-action:manipulation;cursor:pointer}button{background:none;border:0;padding:0;min-height:44px}button:focus-visible,a:focus-visible{outline:2px solid var(--yellow);outline-offset:-2px}button:disabled{opacity:.5;cursor:default}nav{position:fixed;bottom:0;left:0;right:0;max-width:1080px;margin:auto;background:var(--bg);padding:0 8px calc(4px + env(safe-area-inset-bottom));z-index:3}nav div{display:flex;align-items:stretch;text-align:center;justify-content:space-around}nav div:first-child{background:#60d1d3;color:#0b2022;font-weight:bold}nav button,nav a{flex:1;white-space:nowrap}nav #stop{flex:1.7}nav a{color:var(--cyan);text-decoration:none;line-height:44px}nav div+div{color:var(--ink)}#login{max-width:420px;margin:10vh auto}input{display:block;width:100%;padding:12px 8px;font-size:16px;background:#161616;border:1px solid var(--cyan);margin:14px 0}#enter{width:100%;background:var(--cyan);color:var(--bg);font-weight:bold}
+@media(min-width:680px){#hero{grid-template-columns:repeat(4,1fr)}.biditem{display:grid;grid-template-columns:55% 1fr;gap:16px}nav{display:flex;gap:1em}nav div{flex:1}body{padding-bottom:85px}.bid{grid-template-columns:9ch 1fr 9ch 6ch}}
+@media(max-width:355px){body{font-size:11.5px;padding-inline:8px}.bid{column-gap:4px}}
+@media (max-width: 767px), (hover: none) and (pointer: coarse){
+ nav{display:none}
+ body{padding-bottom:calc(12px + env(safe-area-inset-bottom))}
+}
+html.phone nav{display:none}
+html.phone body{padding-bottom:calc(12px + env(safe-area-inset-bottom))}
+#hero{gap:12px;padding:14px 0;border-top:1px solid var(--cyan)}
+#hero b{font-size:1.25em;white-space:nowrap}
+.reward,.settled{display:grid;align-items:baseline;gap:4px 10px;padding:5px 0;border-bottom:1px solid #292929}
+.reward{grid-template-columns:1fr 13ch 12ch}
+.reward>*,.settled>*{text-align:right}
+.reward>:first-child,.settled>:first-child{text-align:left}
+.settled{grid-template-columns:1fr 12ch 12ch 12ch}
+.head{color:var(--muted);font-size:inherit}
+#basis,.note{color:var(--muted);font-size:.93em;padding:3px 0 6px}
+#budget{margin:8px 0}
+@media(max-width:720px){
+ .settled{grid-template-columns:repeat(3,1fr);gap:4px}
+ .settled>:first-child{grid-column:1/-1;color:var(--cyan)}
+ .settled.head>:first-child{display:none}
+ .settled>:nth-child(2){text-align:left}
+ .reward{gap:3px;grid-template-columns:1fr 11ch 11ch}
+ #hero b{font-size:1.12em}
+}
+.quotes{display:grid;grid-template-columns:1fr repeat(3,minmax(12ch,1fr));gap:3px 6px;padding:6px 0;border-bottom:1px solid #282828;text-align:right}
+.quotes>b:first-child{text-align:left;color:var(--cyan)}
+.quotes span{white-space:nowrap}
+.quotes em{display:block;font-style:normal;font-size:.88em;color:var(--muted)}
+.quotes i{font-style:normal;margin-right:2px}
+@media(max-width:660px){.quotes{grid-template-columns:repeat(3,1fr);font-size:clamp(11px,3.2vw,15px)}.quotes>b:first-child{grid-column:1/-1}.quotes span:first-of-type{text-align:left}.quotes .label{text-transform:uppercase}}
+
+.rig{border:1px solid #303638;background:#101314;margin:10px 0;border-radius:7px;padding:12px 16px}
+.righead,.guard,.outcome{display:flex;align-items:baseline;flex-wrap:wrap;gap:0 14px}
+.righead strong{color:#f5fafa;font-size:1.08em}
+.righead span,.guard,.numbers small{color:#a7b4b7;font-size:.86em}
+.righead b{margin-left:auto;color:var(--cyan);font-size:.91em}
+.numbers{display:grid;grid-template-columns:1.4fr 1fr 1fr 1.55fr;gap:12px;padding:15px 0}
+.numbers small,.guard span:first-child{letter-spacing:.05em;font-size:.78em;text-transform:uppercase}
+.numbers>div:not(.outcome){text-align:right}
+.outcome small{width:100%;color:inherit}
+.outcome b{font-size:1.2em}
+.outcome span{font-size:.87em}
+.guard{border-top:1px solid #303638;padding-top:9px}
+.guard b{color:#e0e7e8;font-weight:normal}
+.guard b.warn{color:var(--yellow)}
+.guard span:last-child{margin-left:auto}
+@media(max-width:900px){.numbers{grid-template-columns:1fr 1fr}.numbers>div:nth-child(3){text-align:left}.rig{padding:10px}.numbers>div:last-child{grid-area:1/2}.numbers>div:nth-child(2){grid-area:2/2}.guard b{order:3;width:100%}.outcome{gap:0 8px}}
+</style></head><body>
+<header><h1>PEARL / MINING CONSOLE</h1><b id="mode">CONNECTING</b></header>
+<p id="notice" role="status"></p><section id="login" hidden><h2>PRIVATE ACCESS</h2><p>Offline archive. No sign-in service is connected.</p><form><input disabled required type="password" placeholder="Dashboard key" aria-label="Dashboard key" autocomplete="current-password"><button disabled id="enter">[ENTER] Sign in</button></form></section>
+<section id="viewer" hidden><div id="summary"></div><p class="dim">Read only / Updates automatically</p><a class="cyan" href="/?admin">Private dashboard</a></section>
+<main hidden><div id="numbers"></div><div id="fresh" class="dim"></div>
+<h2>MINING TOTALS / USD</h2><div id="hero"></div>
+<div id="basis"></div><div id="active"></div><div id="wallet"></div><div id="budget" class="dim"></div>
+<div id="settled"></div>
+<h2>MARKET SCAN</h2><div id="market"></div>
+<h2>LIVE EVENTS</h2><div id="events"></div>
+<details><summary>HOURLY PRICES / USD PER GPU</summary><div id="hours"></div></details>
+<footer>New rentals start at 10%, then 7.5% after 15 min idle and 5% after 30 min. Only 5 continuous minutes of mining on one rental reset the timer. Proven GPUs start at 7.5%. Mining rebids keep a 5% floor. 30s queue, up to 90s for profitable miners. Two nonpositive 30-minute readings release the affected rental. Scanning continues. Worker PEARL estimates use accepted shares. Closing this view leaves the cloud worker running.</footer>
+<nav aria-label="Console controls"><div><button id="observe">[O] Watch</button><button id="start">[S] Start</button><button id="stop">[X] Stop + release</button></div>
+<div><a href="https://pool.kryptex.com/prl/" rel="noreferrer" target="_blank">[K] Kryptex</a><a href="https://cloud.vast.ai/instances/" rel="noreferrer" target="_blank">[V] Vast</a><button id="logout">[Q] Sign out</button></div></nav></main>
+<script>
+// Offline archive: block all dashboard requests.
+const fetch=async()=>{throw Error('Offline archive')}
+
+const $=x=>document.querySelector(x),esc=x=>String(x).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;'),usd=x=>Number.isFinite(x)?(x<0?'−':'')+'$'+Math.abs(x).toFixed(4):'—',ago=t=>t?Math.max(0,Math.round(Date.now()/1000-t))+'s ago':'waiting',fmt=t=>new Date(t*1000).toTimeString().slice(0,8),color=x=>x<0?'bad':x>0?'good':''
+function performancePanel(s){
+ const m=s.performance
+ if(!m)return ''
+ const rate=(a,b)=>b?' ('+(a/b*100).toFixed(1)+'%)':''
+ return '<h2>VAST / BID RESULTS</h2>'+
+ spread(m.bids+' bids',m.rented+' rented'+rate(m.rented,m.bids),'cyan')+
+ spread(m.mined+' produced shares'+rate(m.mined,m.rented),m.held+' mined 5+ min'+rate(m.held,m.rented))+
+ (m.starts60?spread('Starts in last hour',m.starts60.work+'/'+m.starts60.total+' produced shares','cyan')+
+ spread('Queues without shares',m.starts60.emptyQueues+' / '+m.starts60.total,'dim')+
+ spread('Observed GPU minutes',m.starts60.gpuMinutes.toFixed(1)+' / '+m.starts60.held+' held 5+ min','dim'):'')+
+ spread('Dynamic priority',m.priorityAt?m.priorityRows+' checked '+ago(m.priorityAt):'Waiting for quota','dim')+
+ spread('Since '+new Date(m.start*1000).toLocaleString(),m.hours.toFixed(2)+' h online','dim')+
+ (s.publicView?'':(s.volume?spread('Qualifying machines / sightings',s.volume.machines+(s.volume.truncated?'+':'')+' / '+s.volume.qualified)+
+ spread('Qualifying machines without a bid',s.volume.truncated?'--':s.volume.unbid??'--','dim')+spread('Already rented (excluded)',s.volume.owned??0,'dim')+spread('Below ROI even at 48h',s.volume.price,'dim')+spread('Too short / over budget',s.volume.duration+' / '+s.volume.funding,'dim')+
+ Object.entries(s.volume.reasons).map(([k,n])=>spread(esc(k),n,'dim')).join('')+
+ '<p class="dim">Since '+new Date(s.volume.start*1000).toLocaleTimeString()+' (up to 60 min). Sightings repeat. Budget uses minimum viable runtime before fleet reservations.</p>':'')+
+ (s.accountWindow?'<details><summary>Account and rental totals since '+new Date(s.accountWindow.start*1000).toLocaleString()+'</summary>'+
+ spread('Vast credit used',money(s.accountWindow.spend))+
+ spread('Allocated to rentals',money(s.accountWindow.allocated))+
+ spread('Spend difference',money(s.accountWindow.difference,true),'dim')+
+ spread('Pool balance increase at bid',money(s.accountWindow.value))+
+ spread('Account net incl. pending',money(s.accountWindow.net,true),color(s.accountWindow.net))+
+ spread('Rewards allocated to these rentals',money(s.accountWindow.matched))+
+ spread('Allocated rewards less all spend',money(s.accountWindow.matchedNet,true),color(s.accountWindow.matchedNet))+
+ '<p class="dim">Pool credits can arrive from earlier rentals. '+s.accountWindow.waiting.toFixed(2)+' share equivalents still await allocation. Both net figures use full account spend before sale fees.</p></details>':'')+
+ spread('Est. net / bot hour',Number.isFinite(m.netHour)?(m.netHour<0?'-$':'+$')+Math.abs(m.netHour).toFixed(6):'Collecting data',m.netHour>0?'good':'dim')+
+ '<p class="dim">Includes idle scanning and pending rewards at current bid. <a href="/bids" target="_blank" rel="noopener">Bid records ('+m.history+' / 1000, JSON)</a></p>')
+}
+function idleLine(s){
+ const p=s.roiPolicy||{new:10,proven:7.5,rebid:5}
+ const idle=p.idle||0
+ const label=s.mode!=='live'?'Idle timer paused':p.stable?'Mining / timer reset':Math.floor(idle/60)+'m '+idle%60+'s on timer'
+ const next=s.mode!=='live'||p.stable?'':idle>=1800?' / floor reached':' / '+(idle>=900?'5%':'7.5%')+' in '+Math.ceil(((idle>=900?1800:900)-idle)/60)+'m'
+ return spread(label,'New '+p.new+'%'+next,'cyan')+
+ (p.active&&!p.stable?spread('Continuous mining',p.continuous>=300?'Awaiting more shares':Math.floor((p.continuous||0)/60)+'m '+((p.continuous||0)%60)+'s / 5m','warn'):'')+spread('Proven / mining rebid',p.proven+'% / '+p.rebid+'%','dim')
+}
+function coverage(s){
+ const age=Date.now()/1000-s.yieldAt,ok=age<600&&Number.isFinite(s.yieldTH)
+ const progress=m=>{const a=s.sweep?.[m];return (a?.count||0)+' seen / last '+(a?.last??'-')+(a?.seconds?' in '+a.seconds+'s':'')}
+ const open=document.querySelector('details.caps[open]')
+ const d=s.decisions,seconds=d?.next?Math.max(0,Math.ceil(d.next-Date.now()/1000)):0
+ const starts=d?spread('Rental starts / hour',d.starts+'/'+d.limit+(seconds?' / next slot in '+Math.floor(seconds/60)+'m '+seconds%60+'s':''),seconds?'warn':'dim')+
+ Object.entries(d.reasons).map(([reason,n])=>spread(esc(reason),String(n),reason==='Bid submitted'?'good':'dim')).join(''):''
+ return starts+idleLine(s)+(s.throughput&&Date.now()/1000-s.throughput.at<60?spread('Last 60s',s.throughput.pages+' pages / '+s.throughput.rows+' offers checked','cyan'):'')+spread('Bid sweep',progress('bid'),'dim')+spread('On-demand sweep',progress('on-demand'),'dim')+
+ (s.funnel?spread('Offer checks / meet ROI / bids',s.funnel.seen+' / '+s.funnel.qualified+' / '+s.funnel.bids,'dim')+spread('Unrated / filtered / low ROI',s.funnel.unrated+' / '+s.funnel.filtered+' / '+s.funnel.below,'dim'):'')+
+ spread(ok?s.yieldTH.toFixed(6)+' PRL/TH/s/day':'Yield stale',ago(s.yieldAt),ok?'cyan':'warn')+
+ '<details class="caps" '+(open?'open':'')+'><summary>GPU prices / hour in USD</summary><div class="dim">Offer counts include repeat sightings since the scan counters started. Model caps include measured performance before traffic. Host adjustments can lower bids further. Lowest verified prices seen per GPU. Bundles require all GPUs. Arrows show the last change. Quotes expire after 15 min.</div>'+
+ Object.entries(s.adaptive?.hosts||{}).filter(([,x])=>x.factor<1).map(([key,x])=>spread(esc(key.replace('@',' / ')),x.shares+' shares / yield -'+((1-x.factor)*100).toFixed(1)+'%','warn')).join('')+
+ '<div class="quotes cyan"><b></b><span>Max ('+(s.roiPolicy?.new??10)+'%)</span><span>Interrupt.</span><span>On-demand</span></div>'+
+ Object.keys({...s.low?.bid,...s.low?.['on-demand'],...s.caps}).sort().map(g=>'<div class="quotes"><b>'+esc(g)+'</b>'+
+ quoteCell(ok?s.trend?.[g]:null,ok?'no cap':'stale')+quoteCell(s.low?.bid?.[g],'unseen')+quoteCell(s.low?.['on-demand']?.[g],'unseen')+'</div>').join('')+'</details>'
+}
+function quoteCell(x,missing){
+ if(!Number.isFinite(x?.v)||x.at&&Date.now()/1000-x.at>=900)return '<span>&mdash;<em>'+(x?.at?'expired':missing)+'</em></span>'
+ const arrow=x.dir>0?'<i class="good">&#8593;</i>':x.dir<0?'<i class="bad">&#8595;</i>':'<i class="dim">&#8594;</i>'
+ return '<span>'+arrow+'$'+x.v.toFixed(6)+(x.at?'<em>'+x.n+'x / '+Math.max(0,Math.floor(Date.now()/1000-x.at))+'s</em>':'')+'</span>'
+}
+const spread=(a,b,c='')=>'<div class="spread '+c+'"><span>'+esc(a)+'</span><span>'+esc(b)+'</span></div>',cell=(k,v,c='')=>'<div><small>'+esc(k)+'</small><b class="'+c+'">'+esc(v)+'</b></div>',amount=x=>Number.isFinite(x)?x.toFixed(8):'—',pct=x=>Number.isFinite(x)?(100*x).toFixed(1)+'%':'—'
+function poolDelayed(s,now=Date.now()/1000){
+ return !s.poolAt||now-s.poolAt>(s.jobs.length?30:90)
+}
+function totals(s){
+ const spent=s.lifetimeSpend
+ const value=Number.isFinite(s.total)&&Number.isFinite(s.price)&&s.price>0?s.total*s.price:NaN
+ const net=Number.isFinite(spent)?value-spent:NaN
+ return {spent,value,net,roi:spent>0?net/spent:NaN}
+}
+const money=(n,signed=false)=>Number.isFinite(n)?(n<0?'-':signed&&n>0?'+':'')+'$'+Math.abs(n).toFixed(6):'\u2014'
+const percent=n=>Number.isFinite(n)?(n>0?'+':'')+(n*100).toFixed(2)+'%':'\u2014'
+function emptyRentals(s,stale){
+ return '<h2>LIVE RENTALS / 0</h2><p class="dim">'+(stale?'Waiting for fresh Vast inventory':s.mode==='live'?'No active rentals. Scanning for qualifying GPUs.':'No active rentals.')+'</p>'
+}
+function liveValues(j,price,fresh){
+ const credited=j.coins*price,base=credited-j.charge
+ const waiting=j.waitingShares||0
+ const known=!waiting||Number.isFinite(j.estimatedCoins)
+ const extra=waiting&&known?j.estimatedCoins*price:0
+ const value=credited+extra
+ return {waiting,credited,base,extra,value,net:fresh&&known?value-j.charge:NaN}
+}
+function rentalVerdict(j,v){
+ const known=Number.isFinite(v.net),net=known&&Math.abs(v.net)<.0000005?0:v.net
+ const tone=!known?'warn':net?color(net):'cyan'
+ const title=!known?'P&L UNAVAILABLE':net>0?'ESTIMATED PROFIT':net<0?'ESTIMATED LOSS':j.charge?'BREAK-EVEN':'STARTING'
+ const roi=known&&j.charge>0?'ROI '+percent(net/j.charge):'ROI pending'
+ const shares=(j.valid||0)+' valid'+(v.waiting?' / '+Number(v.waiting.toFixed(2))+' due':'')
+ return '<div class="numbers">'+
+ '<div class="outcome '+tone+'"><small>'+esc(title)+'</small><b>'+money(net,true)+'</b><span>'+esc(roi)+'</span></div>'+
+ cell('Est. spent',money(j.charge))+cell('Mined (est.)',money(known?v.value:NaN))+
+ '<div><small>Shares</small><b>'+esc(shares)+'</b></div></div>'
+}
+function guardLine(j,at,fresh){
+ const age=Math.max(0,Math.floor(at-j.start))
+ const clock=n=>Math.floor(n/60)+'m '+String(n%60).padStart(2,'0')+'s'
+ const remaining=Math.max(0,1800-age)
+ const text=j.drop?'Releasing / '+j.drop:!fresh?'Waiting for fresh data':j.bad>=2?'Release triggered':j.bad===1?'1 of 2 loss checks / recheck in about 1 min':age<600?'First check in ~'+clock(600-age)+' / below -30%':age<900?'Below -30% / tightens to -15% in '+clock(900-age):remaining?'Below -15% / rolling checks in '+clock(remaining):Number.isFinite(j.net)?'Last 30 min positive / '+money(j.net,true):'First loss check due'
+ return '<div class="guard"><span>Loss protection</span><b class="'+(j.bad||!fresh?'warn':'')+'">'+esc(text)+'</b><span>'+clock(age)+' rented</span></div>'
+}
+function show(s){
+ const jobs=s.jobs,{spent,value,net,roi}=totals(s),stale=Date.now()/1000-s.checked>45,poolOld=poolDelayed(s)
+ const mining=jobs.some(j=>j.online&&!j.paused&&j.state==='running')&&!poolOld&&!stale
+ $('#mode').textContent=s.mode==='live'?(stale?'CHECK FEED':mining?'MINING':jobs.some(j=>j.paused)?'QUEUED':jobs.length?'STARTING':'SCANNING'):s.mode.toUpperCase()
+ $('#mode').className=mining?'good':s.mode==='live'&&!stale?'':'warn'
+ $('#notice').textContent=s.error||((stale&&s.mode!=='idle')?'Feed delayed · showing last readings':s.other?'Another instance is active. Bidding locked.':'')
+ $('#numbers').innerHTML=spread('PEARL/USD '+usd(s.price),s.scans+' scans / '+s.bids+' bids')
+ $('#fresh').innerHTML=spread(fmt(Date.now()/1000)+' local','Vast '+ago(s.checked)+' / Pool '+ago(s.poolAt))
+ $('#start').disabled=s.mode!=='observe'||!!s.other||!!s.error||!s.ready
+ $('#observe').disabled=s.mode!=='idle'
+ $('#stop').disabled=s.mode==='idle'
+ const b=s.best
+ $('#market').innerHTML=spread('Scan '+ago(s.lastScan),(s.qualified??0)+' meet ROI','cyan')+spread('Interruptible '+(s.markets?.bid??'—'),'On-demand '+(s.markets?.['on-demand']??'—'))+coverage(s)+spread('Unrated '+(s.unrated??0),'Adaptive ROI','dim')+(b?spread('Best: '+b.n+'x '+b.gpu,usd(b.cost)+'/h','warn')+spread('Entry ROI '+pct(b.roi),'Min '+pct(b.minimum)+' / '+b.market,'warn'):'<span class="dim">No eligible offer in this scan</span>')
+
+ $('#hero').innerHTML=cell('Total spent',money(spent))+cell('Mined value',money(value))+cell('Net profit',money(net,true),color(net))+cell('ROI',percent(roi),color(roi))
+ $('#basis').innerHTML=(poolOld||stale?'<span class="warn">Last known values. Feed delayed.</span> ':'')+'Since first test. Totals include pending pool rewards. Only live rental estimates include uncredited shares.'
+ const reward=(label,n)=>'<div class="reward"><span>'+label+'</span><span>'+amount(n)+'</span><span>'+money(Number.isFinite(n)&&s.price>0?n*s.price:NaN)+'</span></div>'
+ $('#wallet').innerHTML='<h2>KRYPTEX REWARDS</h2>'+spread(poolOld?'POOL DELAYED':mining?'MINING':'NO ACTIVE MINER', 'Updated '+ago(s.poolAt),poolOld?'warn':'dim')+
+ '<div class="reward head"><span>STATUS</span><span>PEARL</span><span>USD VALUE</span></div>'+
+ reward('Pending',s.pending)+reward('Confirmed',s.confirmed)+reward('Paid out',s.paid)+reward('Total',s.total)+
+ spread((s.valid??'-')+' valid / '+(s.invalid??'-')+' bad',s.th==null?'-':s.th.toFixed(2)+' TH/s (30m)','dim')
+ $('#budget').innerHTML=performancePanel(s)+spread('Vast credit '+usd(s.credit),'Reserve '+usd(.55))+spread('Remaining bot budget',usd(Math.max(0,Math.min(3.10-s.spent,s.credit-.55))))+(s.capacity?spread('Reserved for rentals',usd(s.capacity.held))+spread('Available for new rentals',usd(s.capacity.free),'cyan'):'')
+ $('#active').innerHTML=jobs.length?'<h2>LIVE RENTALS '+jobs.length+'/10 · '+usd(jobs.reduce((n,j)=>n+j.cost,0))+'/h</h2>'+jobs.map(j=>{
+ const live=!stale&&!poolOld&&(!j.waitingShares||Date.now()/1000-s.yieldAt<600)
+ const v=liveValues(j,s.price,live)
+ const status=j.paused?'Queued '+Math.max(0,Math.ceil(j.paused+(j.queueLimit||30)-Date.now()/1000))+'s':live&&j.online&&j.state==='running'?'Mining':j.state
+ return '<section class="rig"><div class="righead"><strong>'+esc(j.n+'x '+j.gpu)+'</strong><span>#'+esc(j.id)+' / '+usd(j.cost)+'/h</span><b>'+esc(status)+(j.paused||j.state!=='running'||j.load==null?'':' / '+Math.round(j.load)+'% GPU')+'</b></div>'+
+ rentalVerdict(j,v)+(j.waitingSince?'<p class="note">Oldest share awaiting allocation seen '+ago(j.waitingSince)+'. Pool allocation only '+money(v.base,true)+' net.</p>':'')+guardLine(j,Date.now()/1000,live)+'</section>'
+ }).join('')+'<p class="note">Estimated ROI triggers release below -30% from 10 min and below -15% from 15 min. From 30 min, two consecutive nonpositive rolling checks use pool credits only.</p>':emptyRentals(s,stale)
+ const bids=s.bidLog||[],closed=bids.filter(x=>x.id&&!jobs.some(j=>j.id===x.id))
+ $('#settled').innerHTML=closed.length?'<h2>PAST RENTALS</h2><div class="settled head"><span>INSTANCE / GPU</span><span>SPENT</span><span>VALUE</span><span>EST. NET</span></div>'+
+ closed.slice(0,8).map(x=>'<div class="settled"><span>#'+esc(x.id)+' / '+esc(x.gpu).replace(/\uFFFD/g,'x')+(x.waitingShares>0?'<br><small class="warn">Awaiting allocation</small>':x.shared?'<br><small>Mined / '+Math.floor(x.seconds||0)+'s observed</small>':'')+'</span><span>'+money(x.spent)+'</span><span>'+money(Number.isFinite(x.coins)&&s.price>0?x.coins*s.price:NaN)+'</span><b class="'+(x.waitingShares>0?'warn':color(x.pnl))+'">'+(x.waitingShares>0?'Pending':money(x.pnl,true))+'</b></div>').join('')+
+ '<p class="note">Value includes allocated pool credits only. Pending means shares still await allocation. A dash means the record is incomplete.</p>':''
+ $('#events').innerHTML=liveEvents(s)
+ $('#hours').innerHTML=s.hourly.slice(-24).reverse().map(x=>spread(fmt(x.hour*3600).slice(0,5),'4090 '+usd(Math.min(x['RTX 4090 bid']??Infinity,x['RTX 4090 on-demand']??Infinity))+' / 5090 '+usd(Math.min(x['RTX 5090 bid']??Infinity,x['RTX 5090 on-demand']??Infinity)))).join('')||'Awaiting first scan'
+}
+
+function liveEvents(s){
+ const rows=(a,kind)=>a.map(e=>'<div class="row"><time>'+fmt(e.t)+'</time><span class="'+(kind||(/recovered/i.test(e.text)?'good':/error|failed|expired|stop|429|delayed/i.test(e.text)?'warn':''))+'">'+esc(e.text).replace(/\uFFFD/g,'&middot;')+'</span></div>').join('')
+ const wait=Math.ceil(Math.max(s.nextScan||0,s.retryAfter||0)-Date.now()/1000)
+ return (wait>0?'<div class="warn">Search cooldown / '+wait+'s remaining</div>':'')+
+ rows(s.recentScans||[],'cyan')+'<div class="dim">'+(s.publicView?'FEED STATUS':'RENTALS &amp; FEED STATUS')+'</div>'+
+ (rows((s.events||[]).slice(0,12),'')||'<span class="dim">No events yet</span>')
+}
+function publicView(s){
+ const stale=!s.checked||Date.now()/1000-s.checked>45
+ const mining=j=>!stale&&!poolDelayed(s)&&j.online&&!j.paused&&j.state==='running'
+ $('#mode').textContent=s.mode!=='live'?s.mode.toUpperCase():stale?'CHECK FEED':s.jobs.some(mining)?'MINING':s.jobs.length?'WAITING':'SCANNING'
+ $('#notice').textContent=stale&&s.mode==='live'?'Feed delayed':''
+ $('#summary').innerHTML=spread('PEARL/USD '+usd(s.price),s.scans+' scans / '+s.bids+' bids')+
+ (s.jobs.length?'<h2>LIVE RENTALS</h2>'+s.jobs.map(j=>'<section class="rent">'+spread(j.n+'x '+j.gpu,mining(j)?'Mining':j.paused?'Queued':j.state,mining(j)?'good':'warn')+
+ spread(j.valid+' shares',j.load==null?'-':Math.round(j.load)+'% GPU load')+'</section>').join(''):emptyRentals(s,stale))+
+ spread('Scan '+ago(s.lastScan),(s.qualified??0)+' meet ROI','cyan')+
+ spread('Interruptible '+(s.markets?.bid??'-'),'On-demand '+(s.markets?.['on-demand']??'-'))+
+ coverage(s)+performancePanel(s)+'<h2>LIVE EVENTS</h2>'+liveEvents(s)+'<h2>KRYPTEX</h2>'+spread('30m average',s.th==null?'-':s.th.toFixed(2)+' TH/s')+
+ spread((s.valid??'-')+' valid / '+(s.invalid??'-')+' bad',(poolDelayed(s)?'Pool delayed / ':'Pool ')+ago(s.poolAt),'dim')
+}
+let refreshId=0
+async function refresh(){
+ const id=++refreshId
+ try{
+  const r=await fetch('/status',{signal:AbortSignal.timeout(10000),cache:'no-store',credentials:'same-origin'})
+  if(!r.ok)throw Error()
+  const data=await r.json()
+  if(id!==refreshId)return
+  const signIn=data.publicView&&new URLSearchParams(location.search).has('admin')
+  $('main').hidden=!!data.publicView
+  $('#viewer').hidden=!data.publicView||signIn
+  $('#login').hidden=!signIn
+  if(signIn){$('#mode').textContent='PRIVATE';return}
+  if(data.publicView)publicView(data)
+  else show(data)
+ }catch{$('#notice').textContent='Offline - displayed data may be stale'}
+}
+async function command(name,key){
+ if(name!=='login'&&(phone||matchMedia('(max-width: 767px), (hover: none) and (pointer: coarse)').matches))return
+ if(name==='start'&&!confirm('Enable automatic paid GPU rentals within the remaining budget?'))return
+ if(name==='stop'&&!confirm('Stop bidding and release all Pearl rentals?'))return
+ try{let headers={'X-Pearl':'1'};if(key)headers.Authorization='Bearer '+key
+ const r=await fetch('/'+name,{method:'POST',headers});if(!r.ok){$('#notice').textContent=r.status===401?'Invalid key':await r.text();return}await refresh()}catch{$('#notice').textContent='No response. Check status before retrying.'}
+}
+$('form').onsubmit=e=>{e.preventDefault();command('login',$('input').value.replace(/\s/g,'').toLowerCase());$('input').value=''}
+for(const k of ['start','stop','observe','logout'])$('#'+k).onclick=()=>command(k)
+async function connect(){
+ if(location.hash.startsWith('#qr=')){
+  const ticket=location.hash.slice(4)
+  history.replaceState(null,'','/')
+  try{
+   const r=await fetch('/redeem',{method:'POST',headers:{'X-Pearl':'1','X-Ticket':ticket}})
+   if(!r.ok)$('#notice').textContent='This QR code has expired or already been used.'
+  }catch{$('#notice').textContent='Unable to connect. Check your internet connection.'}
+ }
+ await refresh()
+}
+$('#notice').textContent='Offline source archive. Live data and controls are disabled.'
+let polling=false
+async function poll(){
+ if(polling||document.hidden||!$('#login').hidden)return
+ polling=true
+ try{await refresh()}finally{polling=false}
+}
+// Polling disabled in this archive.
+
+
+</script></body></html>

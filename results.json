@@ -1,5 +1,10 @@
 {
   "monitor_hours": "47.2",
+  "interim": {
+    "total_prl": "0.52943",
+    "bid_usd": "1.5816",
+    "spent_usd": "0.65129"
+  },
   "bids": 2958,
   "rentals": 334,
   "with_shares": 150,

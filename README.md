@@ -1,6 +1,27 @@
 # Pearl on rented GPUs
 
-**Could a small automated bidder turn short-lived GPU rentals into profitable mining time?** I built a system that priced offers, rented GPUs on Vast.ai and measured accepted work through Kryptex. The experiment finished with an estimated **4.74% loss** even counting pending rewards. The biggest surprise was how little of the available inventory translated into sustained work.
+> [!WARNING]
+> **Vast.ai restricts this use.** Under the [Vast.ai Terms of Use](https://vast.ai/terms) dated 1 September 2026, the automated marketplace queries and monitoring described here require express authorisation in a separate written agreement (Prohibited Activities, item 18). Systematic data collection for a dataset or benchmark also requires written permission (item 7). Item 22 prohibits cryptocurrency mining if you purchase service credits by credit card.
+>
+> This is an offline engineering archive. It grants no permission to run the bot. Check the current terms and obtain the required authorisation directly from Vast.ai before considering any live use.
+
+**From +28.57% to −4.74% in a roughly 48-hour field test.** I built a bot that rented GPUs on Vast.ai and measured mining rewards through Kryptex. At one checkpoint the estimated return was nearly 30%. By shutdown the price of Pearl had fallen 6.47%, and the experiment was underwater. No coins had been sold.
+
+[Bot source and tests](bot/) · [Offline analysis](analyze.py) · [Aggregate data](results.json)
+
+## Where did the gain go?
+
+These two checkpoints were about 24 hours apart within a 47.2-hour monitoring window. Both use cumulative rewards and rental costs since the first trial, including activity before detailed monitoring began. The early reading is an unrealised estimate, not a 48-hour realised return.
+
+| Cumulative measure | Interim | Shutdown |
+|---|---:|---:|
+| PRL including pending | 0.52943 | 1.20643 |
+| Market bid per PRL | $1.5816 | $1.4792 |
+| Rental spend | $0.65129 | $1.87329 |
+| Estimated net | +$0.18606 | −$0.08874 |
+| **Return on rental cost** | **+28.57%** | **−4.74%** |
+
+**The price drop tipped the result into a loss.** Holding the earlier price fixed, the final balance would have been worth $1.90809 against $1.87329 spent, a return of just **+1.86%**. Repricing those same coins at the shutdown bid removed $0.12354 of value. The rest of the decline reflects how the recorded rewards grew relative to costs. Pool settlement delays make it hard to isolate the effect of rental performance alone.
 
 ![Of 2,958 bids, 334 started rentals, 150 produced accepted work and 33 sustained mining for five minutes.](funnel.svg)
 
@@ -69,7 +90,14 @@ python analyze.py
 python -m unittest -v
 ~~~
 
-[The aggregated inputs](results.json) drive the calculations and chart. [The tests](test_analysis.py) check the arithmetic, stage counts and treatment of pending rewards. This repository contains an offline case study. The operational bot, deployment files, live endpoints, account identifiers, wallet details and raw logs are excluded.
+[The aggregated inputs](results.json) drive the calculations and chart. [The tests](test_analysis.py) check the arithmetic, stage counts and treatment of pending rewards. The [bot archive](bot/) contains the actual final Cloudflare coordinator, bidding engine, dashboard and regression tests, adapted for offline review. Provider requests and the deployment entry point are disabled. Deployment configuration, account identifiers, wallet details, private endpoints and raw logs are excluded.
+
+To run the bot tests locally with Node.js 24, from the repository root run
+
+~~~sh
+cd bot
+node --test test.mjs
+~~~
 
 ## Limits
 

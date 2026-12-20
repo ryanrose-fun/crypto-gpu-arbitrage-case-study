@@ -22,7 +22,18 @@ def summary(data):
     if total <= 0:
         raise ValueError("Break-even price requires some rewards")
     value = total * price
+    early = data["interim"]
+    earlier_price = D(early["bid_usd"])
+    earlier_value = D(early["total_prl"]) * earlier_price
+    earlier_spend = D(early["spent_usd"])
+    if min(earlier_price, earlier_spend) <= 0:
+        raise ValueError("Invalid interim price or spend")
     return {
+        "interim_net": earlier_value - earlier_spend,
+        "interim_roi": (earlier_value / earlier_spend - 1) * 100,
+        "price_change": (price / earlier_price - 1) * 100,
+        "constant_price_roi": (total * earlier_price / spend - 1) * 100,
+        "repricing_usd": total * (price - earlier_price),
         "stages": counts,
         "rates": [D(n) * 100 / counts[0] for n in counts],
         "total": total,

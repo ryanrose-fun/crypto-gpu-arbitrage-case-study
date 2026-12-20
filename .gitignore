@@ -5,3 +5,10 @@
 !test_analysis.py
 !results.json
 !funnel.svg
+!/bot/
+/bot/*
+!/bot/README.md
+!/bot/engine.mjs
+!/bot/worker.mjs
+!/bot/test.mjs
+!/bot/page.html
