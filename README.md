@@ -5,7 +5,7 @@
 >
 > This is an offline engineering archive. It grants no permission to run the bot. Check the current terms and obtain the required authorisation directly from Vast.ai before considering any live use.
 
-**From +28.57% to −4.74% in a roughly 48-hour field test.** I built a bot that rented GPUs on Vast.ai and measured mining rewards through Kryptex. At one checkpoint the estimated return was nearly 30%. By shutdown the price of Pearl had fallen 6.47%, and the experiment was underwater. No coins had been sold.
+**From +28.57% to −4.74% in a roughly 48-hour field test.** I built a bot that rented GPUs on Vast.ai and measured mining rewards through Kryptex. Even at an unchanged Pearl price, rental costs outpaced new rewards and reduced the estimated return to **+1.86%**. A 6.47% drop in Pearl’s price wiped out the remaining gain. No coins had been sold.
 
 [Bot source and tests](bot/) · [Offline analysis](analyze.py) · [Aggregate data](results.json)
 
@@ -21,7 +21,19 @@ These two checkpoints were about 24 hours apart within a 47.2-hour monitoring wi
 | Estimated net | +$0.18606 | −$0.08874 |
 | **Return on rental cost** | **+28.57%** | **−4.74%** |
 
-**The price drop tipped the result into a loss.** Holding the earlier price fixed, the final balance would have been worth $1.90809 against $1.87329 spent, a return of just **+1.86%**. Repricing those same coins at the shutdown bid removed $0.12354 of value. The rest of the decline reflects how the recorded rewards grew relative to costs. Pool settlement delays make it hard to isolate the effect of rental performance alone.
+### How an 18.6¢ gain became an 8.9¢ loss
+
+| Step | Change in estimated net | Cumulative net | ROI on cumulative spend |
+|---|---:|---:|---:|
+| Interim checkpoint | — | +$0.18606 | +28.57% |
+| Add later costs and rewards at the interim price | −$0.15126 | +$0.03480 | +1.86% |
+| Revalue all 1.20643 PRL at the shutdown price | −$0.12354 | −$0.08874 | −4.74% |
+
+**1. Rental costs grew faster than recorded rewards.** Between checkpoints I spent another $1.22200 on GPUs. The pool balance grew by 0.67700 PRL, worth $1.07074 at the earlier bid of $1.5816. That left a **$0.15126 shortfall** for the interval. Pool credits can arrive late, so these snapshots can’t tell us exactly which rentals caused the shortfall.
+
+**2. The price drop affected every coin.** The bid fell by $0.1024 per PRL. Applied to the entire unsold balance, including coins mined before the first checkpoint, that reduced estimated value by **$0.12354**.
+
+The two percentages use different denominators. The 6.47% price drop measures the change in value per coin. ROI divides estimated net profit by rental spend, which grew from $0.65129 to $1.87329.
 
 ![Of 2,958 bids, 334 started rentals, 150 produced accepted work and 33 sustained mining for five minutes.](funnel.svg)
 
