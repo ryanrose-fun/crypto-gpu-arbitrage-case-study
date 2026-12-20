@@ -11,6 +11,8 @@
 
 [Bot source and tests](bot/) · [Offline analysis](analyze.py) · [Aggregate data](results.json)
 
+[See the tracker I used](#how-i-tracked-rentals) · [View the mobile console](bot/mobile.png)
+
 ## Where did the gain go?
 
 These two checkpoints were about 24 hours apart within a 47.2-hour monitoring window. Both use cumulative rewards and rental costs since the first trial, including activity before detailed monitoring began. The early reading is an unrealised estimate, not a 48-hour realised return.
@@ -39,9 +41,36 @@ These two checkpoints were about 24 hours apart within a 47.2-hour monitoring wi
 
 The two percentages use different denominators. The 6.47% price drop measures the change in value per coin. ROI divides estimated net profit by rental spend, which grew from $0.65129 to $1.87329.
 
-![Of 2,958 bids, 334 started rentals, 150 produced accepted work and 33 sustained mining for five minutes.](funnel.svg)
+## How I tracked rentals
+
+I used **Pearl Console** in PowerShell to watch bids and accepted shares. **Pearl Dashboard** showed what each rental cost, what Kryptex had credited and when the next loss check would run. **Pearl Mobile** let me check the same worker from my phone without giving the phone bidding controls.
+
+These screenshots use the original display code with **synthetic data**. The experiment results above come from the saved aggregate counters.
+
+![Desktop tracker showing total costs, estimated profit, per-rental loss checks and pending pool rewards](bot/desktop.png)
+
+<details>
+<summary>View the mobile tracker and PowerShell console</summary>
+
+<img src="bot/mobile.png" width="420" alt="Read-only phone view of GPU usage, scan coverage, pool shares and events">
+
+Sample output from [Pearl Console](bot/CloudConsole.ps1)
+
+```text
+ PEARL / CLOUD MINING CONSOLE     MINING     |     12:26:34
+ Last scan 12:26:31    120 scans   3 bids   1 qualified   ROI 10/7.5/5%
+ Interruptible 192    On-demand 192    Vast 12:26:32    Pool 12:26:29
+ INSTANCE   GPU               STATUS       SHARES   USD/H     SPENT     VALUE     P&L EST.
+ 101        1x RTX 4090       Mining       40       $0.1200   $0.0500   $0.0600   $0.0100
+```
+
+</details>
+
+**Try it offline.** Download the repository, open [bot/page.html](bot/page.html) locally and select **Mobile view**, or run `pwsh -File ./bot/CloudConsole.ps1` from the repository root. Both demos use a fixed sample. Neither needs a wallet or an API key. Pearl Wallet was a separate third-party application and is excluded from this archive.
 
 ## What happened to the bids?
+
+![Of 2,958 bids, 334 started rentals, 150 produced accepted work and 33 sustained mining for five minutes.](funnel.svg)
 
 In 47.2 monitored hours, the system submitted 2,958 bids. A bid was an attempt, so the same machine could appear more than once.
 

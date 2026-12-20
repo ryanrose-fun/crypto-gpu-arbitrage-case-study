@@ -13,3 +13,6 @@
 !/bot/worker.mjs
 !/bot/test.mjs
 !/bot/page.html
+!/bot/desktop.png
+!/bot/mobile.png
+!/bot/CloudConsole.ps1

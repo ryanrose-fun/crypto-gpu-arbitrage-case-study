@@ -52,10 +52,10 @@ html.phone body{padding-bottom:calc(12px + env(safe-area-inset-bottom))}
 .guard b.warn{color:var(--yellow)}
 .guard span:last-child{margin-left:auto}
 @media(max-width:900px){.numbers{grid-template-columns:1fr 1fr}.numbers>div:nth-child(3){text-align:left}.rig{padding:10px}.numbers>div:last-child{grid-area:1/2}.numbers>div:nth-child(2){grid-area:2/2}.guard b{order:3;width:100%}.outcome{gap:0 8px}}
-</style></head><body>
+</style><style>nav{display:none!important}</style></head><body>
 <header><h1>PEARL / MINING CONSOLE</h1><b id="mode">CONNECTING</b></header>
 <p id="notice" role="status"></p><section id="login" hidden><h2>PRIVATE ACCESS</h2><p>Offline archive. No sign-in service is connected.</p><form><input disabled required type="password" placeholder="Dashboard key" aria-label="Dashboard key" autocomplete="current-password"><button disabled id="enter">[ENTER] Sign in</button></form></section>
-<section id="viewer" hidden><div id="summary"></div><p class="dim">Read only / Updates automatically</p><a class="cyan" href="/?admin">Private dashboard</a></section>
+<section id="viewer" hidden><div id="summary"></div><p class="dim">Read only / Sample snapshot</p></section>
 <main hidden><div id="numbers"></div><div id="fresh" class="dim"></div>
 <h2>MINING TOTALS / USD</h2><div id="hero"></div>
 <div id="basis"></div><div id="active"></div><div id="wallet"></div><div id="budget" class="dim"></div>
@@ -270,7 +270,27 @@ async function poll(){
  polling=true
  try{await refresh()}finally{polling=false}
 }
-// Polling disabled in this archive.
+// Synthetic offline snapshot. No account or network access.
+const demoTime = Math.floor(Date.now()/1000)
+const demo = {
+ mode:'live', checked:demoTime-2, poolAt:demoTime-5, lastScan:demoTime-3,
+ scans:120, bids:3, qualified:1, markets:{bid:192,'on-demand':192},
+ price:1.50, credit:2.90, lifetimeSpend:0.10, total:0.07,
+ pending:0.02, confirmed:0.05, paid:0, th:100, valid:70, invalid:0,
+ sweep:{bid:{count:192,last:64},'on-demand':{count:192,last:64}},hourly:[], yieldAt:demoTime-8, yieldTH:0.025,
+ jobs:[{id:101,start:demoTime-1500,n:1,gpu:'RTX 4090',state:'running',online:true,load:99,
+ valid:40,cost:0.12,charge:0.05,coins:0.04,cutoff:demoTime+3600,kind:'bid'}],
+ bidLog:[{id:101,t:demoTime-1500,gpu:'RTX 4090',cost:0.12,roi:0.1,result:'Mining'}],
+ events:[{t:demoTime-3,text:'Scan complete'},{t:demoTime-45,text:'Pool rewards updated'}]
+}
+const mobile = location.hash==='#mobile'
+$('main').hidden=mobile
+$('#viewer').hidden=!mobile
+document.querySelector('nav').hidden=true
+if(mobile) publicView(demo)
+else show(demo)
+$('#notice').innerHTML='OFFLINE DEMO · Synthetic data · <a href="'+(mobile?'#desktop':'#mobile')+'">'+(mobile?'Desktop':'Mobile')+' view</a>'
+window.onhashchange=()=>location.reload()
 
 
 </script></body></html>
