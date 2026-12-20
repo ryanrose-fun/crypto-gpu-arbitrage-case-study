@@ -1,0 +1,27 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 334" role="img">
+<title>From 2,958 bids to 33 sustained rentals</title>
+<rect width="900" height="334" rx="14" fill="#0b1724"/>
+<g font-family="system-ui,sans-serif" fill="#ebf4fb" font-size="18">
+<text x="30" y="44" font-size="24" font-weight="bold">How far did each bid get?</text>
+<text x="870" y="44" text-anchor="end" fill="#a7c4d8">Share of bids</text>
+<text x="30" y="93">Bids submitted</text>
+<rect x="215" y="77" width="440" height="17" fill="#24394a"/>
+<rect x="215" y="77" width="440.00" height="17" fill="#4ad7bf"/>
+<text x="751" y="93" text-anchor="end">2,958</text>
+<text x="870" y="93" text-anchor="end" fill="#4ad7bf">100.00%</text>
+<text x="30" y="147">Rentals started</text>
+<rect x="215" y="131" width="440" height="17" fill="#24394a"/>
+<rect x="215" y="131" width="49.68" height="17" fill="#4ad7bf"/>
+<text x="751" y="147" text-anchor="end">334</text>
+<text x="870" y="147" text-anchor="end" fill="#4ad7bf">11.29%</text>
+<text x="30" y="201">Accepted shares*</text>
+<rect x="215" y="185" width="440" height="17" fill="#24394a"/>
+<rect x="215" y="185" width="22.31" height="17" fill="#4ad7bf"/>
+<text x="751" y="201" text-anchor="end">150</text>
+<text x="870" y="201" text-anchor="end" fill="#4ad7bf">5.07%</text>
+<text x="30" y="255">Held 5+ minutes</text>
+<rect x="215" y="239" width="440" height="17" fill="#24394a"/>
+<rect x="215" y="239" width="4.91" height="17" fill="#ffca77"/>
+<text x="751" y="255" text-anchor="end">33</text>
+<text x="870" y="255" text-anchor="end" fill="#ffca77">1.12%</text>
+<text x="30" y="308" fill="#a7c4d8" font-size="16">* Rentals with at least one accepted share. Repeated bids count separately.</text></g></svg>

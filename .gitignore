@@ -1,0 +1,7 @@
+*
+!.gitignore
+!README.md
+!analyze.py
+!test_analysis.py
+!results.json
+!funnel.svg
